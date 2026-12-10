@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { displayName, sendPresence, useTelemetry } from '../data/telemetry';
 import { findNode, graphState } from '../graph/model';
 import { setTheme, useTheme } from '../lib/theme';
-import { IconConsole, IconGlobe, IconReplay, IconSearch, IconSettings, IconTopology } from '../ui/icons';
+import { IconConsole, IconGlobe, IconPlugins, IconReplay, IconSearch, IconSettings, IconTopology } from '../ui/icons';
 import { Chip, Segmented } from '../ui/primitives';
 
 const NAV = [
@@ -11,6 +11,7 @@ const NAV = [
   { to: '/topology', label: 'Topology', icon: IconTopology, view: 'topology' },
   { to: '/replay', label: 'Incident replay', icon: IconReplay, view: 'replay' },
   { to: '/globe', label: 'Globe', icon: IconGlobe, view: 'globe' },
+  { to: '/plugins', label: 'Plugins', icon: IconPlugins, view: 'plugins' },
 ] as const;
 
 const PEER_COLORS = ['--series-1', '--series-2', '--series-3', '--accent', '--status-warning', '--series-1', '--series-2', '--series-3'];

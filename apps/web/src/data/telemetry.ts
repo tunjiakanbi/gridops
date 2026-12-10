@@ -199,7 +199,7 @@ export function startTelemetry() {
 }
 
 let lastPresence = 0;
-export function sendPresence(x: number, y: number, view: 'console' | 'topology' | 'replay' | 'globe') {
+export function sendPresence(x: number, y: number, view: 'console' | 'topology' | 'replay' | 'globe' | 'plugins') {
   const now = performance.now();
   if (!socket || socket.readyState !== WebSocket.OPEN || now - lastPresence < 80) return;
   lastPresence = now;

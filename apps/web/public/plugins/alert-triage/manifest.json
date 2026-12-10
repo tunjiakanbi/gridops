@@ -1,0 +1,10 @@
+{
+  "id": "alert-triage",
+  "name": "Alert triage",
+  "version": "1.0.0",
+  "description": "Ranks assets by their worst recent alert and selects one in GridOps.",
+  "author": "GridOps samples",
+  "entry": "/plugins/alert-triage/index.html",
+  "permissions": ["alerts:read", "selection:read", "selection:write"],
+  "height": 300
+}

@@ -1,0 +1,10 @@
+{
+  "id": "feeder-headroom",
+  "name": "Feeder headroom",
+  "version": "1.0.0",
+  "description": "How much load each feeder can take before it hits its limit.",
+  "author": "GridOps samples",
+  "entry": "/plugins/feeder-headroom/index.html",
+  "permissions": ["telemetry:read"],
+  "height": 220
+}

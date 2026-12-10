@@ -63,7 +63,7 @@ export const ClientMessageSchema = z.discriminatedUnion('type', [
     name: z.string().trim().min(1).max(32),
     x: z.number().min(0).max(1),
     y: z.number().min(0).max(1),
-    view: z.enum(['console', 'topology', 'replay', 'globe']),
+    view: z.enum(['console', 'topology', 'replay', 'globe', 'plugins']),
   }),
 ]);
 

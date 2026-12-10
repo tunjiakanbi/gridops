@@ -31,6 +31,14 @@ export const IconGlobe = ({ className }: P) => (
     <path d="M2.75 10h14.5" />
   </svg>
 );
+export const IconPlugins = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <rect x="3" y="3" width="6" height="6" rx="1.5" />
+    <rect x="3" y="11" width="6" height="6" rx="1.5" />
+    <rect x="11" y="11" width="6" height="6" rx="1.5" />
+    <rect x="11.5" y="2.5" width="5" height="5" rx="1.25" transform="rotate(45 14 5)" />
+  </svg>
+);
 export const IconSettings = ({ className }: P) => (
   <svg {...base} className={className}>
     <circle cx="10" cy="10" r="3" />

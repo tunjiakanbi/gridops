@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Alert triage</title>
+    <link rel="stylesheet" href="../shared/plugin.css" />
+    <link rel="stylesheet" href="triage.css" />
+  </head>
+  <body>
+    <p id="state" class="muted">Connecting to GridOps…</p>
+    <div id="app" hidden>
+      <p class="selection"><span class="caption">Selected</span> <span id="selected" class="mono">None</span></p>
+      <table>
+        <caption class="sr-only">Assets with the most severe recent alerts</caption>
+        <thead>
+          <tr><th scope="col">Asset</th><th scope="col">Worst</th><th scope="col">Alerts</th><th scope="col"><span class="sr-only">Action</span></th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="message" role="status" class="mono"></p>
+    </div>
+    <script src="../sdk/gridops-sdk.js"></script>
+    <script src="triage.js"></script>
+  </body>
+</html>

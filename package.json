@@ -12,7 +12,7 @@
     "dev:web": "npm run dev -w @gridops/web",
     "build": "npm run build -w @gridops/web && npm run build -w @gridops/server",
     "start": "npm run start -w @gridops/server",
-    "test": "npm run test -w @gridops/sim",
+    "test": "npm run test -w @gridops/sim -w @gridops/sdk",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "engines": {

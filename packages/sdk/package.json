@@ -1,0 +1,26 @@
+{
+  "name": "@gridops/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Typed SDK for GridOps plugins: sandboxed panels that read telemetry, alerts and selection over a private MessageChannel.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./host": "./src/host.ts"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

@@ -6,6 +6,7 @@ import { Shell } from './app/Shell';
 import { startTelemetry } from './data/telemetry';
 import { getGraph } from './graph/model';
 import { ConsolePage } from './pages/ConsolePage';
+import { PluginsPage } from './pages/PluginsPage';
 import { ReplayPage } from './pages/ReplayPage';
 import { TopologyPage } from './pages/TopologyPage';
 
@@ -23,6 +24,7 @@ const router = createBrowserRouter([
       { index: true, element: <ConsolePage /> },
       { path: 'topology', element: <TopologyPage /> },
       { path: 'replay', element: <ReplayPage /> },
+      { path: 'plugins', element: <PluginsPage /> },
       {
         path: 'globe',
         element: (
