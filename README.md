@@ -4,6 +4,47 @@ A real-time operations console for distributed infrastructure: streaming telemet
 
 **Live demo:** https://gridops-ten.vercel.app (telemetry server on Render's free plan: after 15 idle minutes it takes about a minute to wake, and the app runs its built-in simulator until then)
 
+## 60-second tour
+
+[![GridOps tour: Console, Topology, Incident replay, Globe and Plugins](docs/media/console.jpg)](docs/media/gridops-tour.mp4)
+
+**[Watch the 60-second tour (MP4, 5 MB)](docs/media/gridops-tour.mp4)**: Console, Topology, Incident replay, Globe and Plugins, in that order.
+
+| | |
+| --- | --- |
+| ![Topology: WebGL2 graph with the SUB-114 inspector open](docs/media/topology.jpg) | ![Incident replay: thermal camera, event log and timeline on one playhead](docs/media/replay.jpg) |
+| ![Globe: regional grids with status markers and inter-region links](docs/media/globe.jpg) | ![Plugins: sandboxed plugin panels, permissions and activity log](docs/media/plugins.jpg) |
+
+The video was recorded with a scripted headless browser using software WebGL, so the frame-rate readouts in it are far below what a real GPU gives. The base map was also unreachable from the recording machine, so the asset map shows its plain fallback background; the live demo loads the CARTO base map.
+
+## Walkthrough
+
+A five-minute path through the app, and what each step shows:
+
+1. **Console.** Watch the feeder chart stream and the KPIs tick. Open the demo in a second window and move the mouse: each window sees the other's cursor. Click **Go to incident** on the asset map to fly to SUB-114. *Shows: WebSocket streaming, ECharts at 2 Hz without React re-renders, MapLibre + deck.gl, real-time collaboration.*
+2. **Topology.** Scroll to zoom, drag to pan, type `SUB-114` in Find, then drag the force sliders. The Renderer panel shows draw calls and CPU time per frame. *Shows: a hand-written WebGL2 instanced renderer, d3-force in a Web Worker with transferable buffers, keyboard support.*
+3. **Incident replay.** Press Play at 4×, click an event in the log to seek, then **Copy link to this moment** and open the link. *Shows: one clock driving canvas, list and chart, deep links, CSV export.*
+4. **Globe.** Click Iberia, then Upper Midwest in the list. Upper Midwest's status follows the live Feeder A load. *Shows: react-three-fiber, a custom point-sprite shader, camera animation, a code-split route.*
+5. **Plugins.** Click **Select** in Alert triage and the asset is selected across the app. Untick *Change the selected asset*, click **Select** again: the host refuses and logs it. *Shows: an SDK, sandboxed iframes, a typed message protocol, permissions and rate limiting.*
+6. **Light theme.** Switch to Light in the top bar; every screen, chart and plugin follows. *Shows: design tokens shared with the Figma file.*
+
+## How it maps to the role
+
+| The posting asks for | Where it is |
+| --- | --- |
+| React, TypeScript, Tailwind | All of `apps/web`: React 19, strict TypeScript, Tailwind CSS v4 with design tokens |
+| WebGL, 2D and 3D | Topology's WebGL2 renderer (`src/graph/renderer.ts`); the three.js globe (`src/globe`); deck.gl on the map |
+| Streaming data visualization | Feeder chart, KPI sparklines and replay timeline (ECharts), fed over WebSocket |
+| Graphs | 10k-node network graph with a worker-based force layout |
+| Geospatial maps | MapLibre + deck.gl asset map; d3-geo and Natural Earth on the globe |
+| Video playback | Incident replay: scrub, play, step and speed control over a recorded camera feed and telemetry |
+| Real-time collaboration | Presence and shared cursors over the WebSocket server |
+| SDK | `packages/sdk` and the Plugins page |
+| Performance testing | Renderer stats, frame-time chart against the 16.7 ms budget, LTTB downsampling, code-split heavy routes |
+| Security | zod validation on every message, origin allowlist, rate limits, CSP, sandboxed plugins |
+| Node / Express | `server`: Express, `ws`, helmet, rate limiting |
+| Accessibility | WCAG 2.2 AA target, axe-clean in both themes, text alternatives for every canvas |
+
 ## What's in it
 
 | Area | Details |
