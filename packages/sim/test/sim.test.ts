@@ -71,3 +71,18 @@ describe('protocol', () => {
     expect(parseServerMessage(JSON.stringify({ type: 'telemetry', frame }))).toEqual({ type: 'telemetry', frame });
   });
 });
+
+describe('recordIncident', () => {
+  it('returns a finished 7.5-minute window with the overload alerts', async () => {
+    const { recordIncident, sampleIndexAt, FEEDER_LIMIT_MW } = await import('../src');
+    const now = Date.UTC(2026, 11, 10, 18, 7, 13);
+    const rec = recordIncident(7, now);
+    expect(rec.end).toBeLessThanOrEqual(now);
+    expect(rec.samples).toHaveLength(7.5 * 60 + 1);
+    expect(rec.samples[0]!.a).toBeLessThan(FEEDER_LIMIT_MW);
+    expect(Math.max(...rec.samples.map(s => s.a))).toBeGreaterThan(FEEDER_LIMIT_MW);
+    expect(rec.alerts.some(a => a.severity === 'critical')).toBe(true);
+    expect(recordIncident(7, now)).toEqual(rec);
+    expect(rec.samples[sampleIndexAt(rec.samples, rec.peak)]!.t).toBe(rec.peak);
+  });
+});

@@ -2,15 +2,6 @@ import { Link } from 'react-router';
 import { Panel } from '../ui/primitives';
 
 const CONTENT = {
-  replay: {
-    title: 'Incident replay',
-    phase: 'Phase 3',
-    points: [
-      'Scrub through a recorded incident with a playhead that drives every view.',
-      'Event markers, synced feeder charts and a brushable overview window.',
-      'Synced camera or image playback next to the telemetry.',
-    ],
-  },
   globe: {
     title: 'Globe overview',
     phase: 'Phase 3',
@@ -36,8 +27,9 @@ export function PlannedPage({ kind }: { kind: keyof typeof CONTENT }) {
             ))}
           </ul>
           <p className="text-fg-2">
-            The <Link to="/" className="text-accent underline underline-offset-2">console</Link> and{' '}
-            <Link to="/topology" className="text-accent underline underline-offset-2">topology</Link> views are live now.
+            The <Link to="/" className="text-accent underline underline-offset-2">console</Link>,{' '}
+            <Link to="/topology" className="text-accent underline underline-offset-2">topology</Link> and{' '}
+            <Link to="/replay" className="text-accent underline underline-offset-2">incident replay</Link> views are live now.
           </p>
         </div>
       </Panel>

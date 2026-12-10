@@ -7,6 +7,7 @@ import { startTelemetry } from './data/telemetry';
 import { getGraph } from './graph/model';
 import { ConsolePage } from './pages/ConsolePage';
 import { PlannedPage } from './pages/PlannedPage';
+import { ReplayPage } from './pages/ReplayPage';
 import { TopologyPage } from './pages/TopologyPage';
 
 startTelemetry();
@@ -19,7 +20,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <ConsolePage /> },
       { path: 'topology', element: <TopologyPage /> },
-      { path: 'replay', element: <PlannedPage kind="replay" /> },
+      { path: 'replay', element: <ReplayPage /> },
       { path: 'globe', element: <PlannedPage kind="globe" /> },
     ],
   },

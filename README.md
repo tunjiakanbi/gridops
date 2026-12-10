@@ -10,11 +10,12 @@ A real-time operations console for distributed infrastructure: streaming telemet
 |---|---|
 | **Console** | Live KPI tiles, a streaming feeder-load chart (Apache ECharts, LTTB downsampling, limit line, crosshair tooltip), an alert feed, and a compact topology view. |
 | **Topology** | A custom **WebGL2 renderer**. Nodes are instanced quads shaded as signed-distance circles, with outline, alert halo and selection ring, all in one draw call. Links are a second draw call, with an animated dash on backbone links to show flow. A **d3-force layout runs in a Web Worker** and streams positions back as transferable `Float32Array`s. You can pan, zoom, pick nodes, filter by type, search by id, inspect a node, tune the forces live, and watch a frame-time chart. |
+| **Incident replay** | A recorded window around the latest Feeder A overload. One playhead drives every panel: a simulated thermal camera (2D canvas) that heats with the load, an event log that tracks the current event, the feeder readings, and an ECharts timeline with event markers, click-to-seek and an overview strip for zooming. Play, pause and step at 0.5× to 4×; space and arrow keys work too. "Copy link to this moment" shares a `?t=` deep link, and "Export CSV" downloads the window's data. |
 | **Telemetry server** | Node + Express + `ws`. It streams frames at 2 Hz and sends an hour of 1 Hz history on connect. It also serves topology over REST and broadcasts presence for shared cursors. |
 | **Simulator** (`packages/sim`) | A deterministic, seeded topology and telemetry simulator. Feeder A runs an overload incident every five minutes, which raises warning, critical, load-shed and recovery alerts. The server and the browser share it: with no server, the app runs it in a Web Worker, so a static deploy still works. |
 | **Design system** | The color tokens, type and components match the Figma file (*GridOps — Design System & Prototype*), with Dark and Light themes. |
 
-Planned next: incident replay (timeline scrubbing with a playhead that drives every view), a MapLibre + deck.gl asset map, a react-three-fiber globe, and a small plugin SDK.
+Planned next: a MapLibre + deck.gl asset map, a react-three-fiber globe, and a small plugin SDK.
 
 ## Run it
 
@@ -61,6 +62,8 @@ The app targets WCAG 2.2 AA:
 - Contrast is checked for every text token in both themes, and status is never shown by color alone.
 - There's a skip link, landmarks, labelled controls and visible focus rings.
 - The graph is keyboard-operable (arrows, `+`/`-`, `0` to fit, `Esc`), and selections are announced.
+- Replay has a labelled range slider for the playhead with spoken time and load values, and a text description of the camera frame.
+- axe-core reports no WCAG 2.x A/AA violations on the Console, Topology and Replay pages in either theme. Canvas content isn't covered by automated checks, which is why the text alternatives above exist.
 - The chart has a text alternative.
 
 ## Deploy
