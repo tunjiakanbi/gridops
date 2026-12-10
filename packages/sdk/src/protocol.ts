@@ -74,7 +74,7 @@ export const PluginRequestSchema = z.discriminatedUnion('method', [
 ]);
 export const PluginMessageSchema = z.union([
   z.object({ type: z.literal('ready'), protocol: z.literal(PROTOCOL_VERSION) }),
-  z.object({ type: z.literal('resize'), height: z.number().int().min(80).max(1200) }),
+  z.object({ type: z.literal('resize'), height: z.number().int().min(1).max(4000) }),
   PluginRequestSchema,
 ]);
 
