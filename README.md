@@ -1,0 +1,71 @@
+# GridOps
+
+A real-time operations console for distributed infrastructure: streaming telemetry, a WebGL2 network graph with about 10,000 nodes, live alerts and multiplayer presence. It's built as a portfolio project; **all data, assets and places are synthetic.**
+
+## What's in it
+
+| Area | Details |
+|---|---|
+| **Console** | Live KPI tiles, a streaming feeder-load chart (Apache ECharts, LTTB downsampling, limit line, crosshair tooltip), an alert feed, and a compact topology view. |
+| **Topology** | A custom **WebGL2 renderer**. Nodes are instanced quads shaded as signed-distance circles, with outline, alert halo and selection ring, all in one draw call. Links are a second draw call, with an animated dash on backbone links to show flow. A **d3-force layout runs in a Web Worker** and streams positions back as transferable `Float32Array`s. You can pan, zoom, pick nodes, filter by type, search by id, inspect a node, tune the forces live, and watch a frame-time chart. |
+| **Telemetry server** | Node + Express + `ws`. It streams frames at 2 Hz and sends an hour of 1 Hz history on connect. It also serves topology over REST and broadcasts presence for shared cursors. |
+| **Simulator** (`packages/sim`) | A deterministic, seeded topology and telemetry simulator. Feeder A runs an overload incident every five minutes, which raises warning, critical, load-shed and recovery alerts. The server and the browser share it: with no server, the app runs it in a Web Worker, so a static deploy still works. |
+| **Design system** | The color tokens, type and components match the Figma file (*GridOps — Design System & Prototype*), with Dark and Light themes. |
+
+Planned next: incident replay (timeline scrubbing with a playhead that drives every view), a MapLibre + deck.gl asset map, a react-three-fiber globe, and a small plugin SDK.
+
+## Run it
+
+Requires Node 20 or later.
+
+```bash
+npm install
+npm run dev        # telemetry server on :8787 and the web app on http://localhost:5173
+```
+
+- `npm run dev:web` runs the web app alone. It falls back to the in-browser simulator; you can also add `?sim=local` to any URL to force this.
+- `npm test` runs the simulator and protocol tests (Vitest).
+- `npm run typecheck` and `npm run build` cover every workspace.
+
+## Layout
+
+```
+apps/web         React 19 + TypeScript + Vite + Tailwind CSS v4
+  src/graph      WebGL2 renderer, layout worker, graph model, GraphView
+  src/charts     ECharts feeder chart
+  src/data       telemetry client (WebSocket with reconnect, local worker fallback)
+server           Express + ws telemetry server
+packages/sim     shared simulator, topology generator and wire protocol (zod)
+```
+
+## Performance notes
+
+- One draw call for all ~10k nodes and one for all ~10k links. Per-frame CPU work is a single buffer upload.
+- The force simulation never blocks the main thread. Positions arrive as transferable buffers, so there's no copying.
+- The chart updates through ECharts directly, outside React rendering, and downsamples with LTTB.
+- The renderer reports FPS, CPU time per frame and draw calls. The Topology page charts frame time against the 16.7 ms budget.
+- When `prefers-reduced-motion` is set, the flow animation stops and the canvas redraws only when something changes.
+
+## Security notes
+
+- Every message off the socket is validated with zod, in both directions, with size limits. The server's WebSocket has a 1 KB max payload, a per-client token bucket and an origin allowlist (`ALLOWED_ORIGINS`).
+- REST: `helmet` headers, rate limiting, strict input validation on asset ids, no `x-powered-by`.
+- Web: a strict Content Security Policy in `apps/web/vercel.json`, with no inline scripts (the theme bootstrap is an external file), `frame-ancestors 'none'` and a restrictive `Permissions-Policy`.
+
+## Accessibility
+
+The app targets WCAG 2.2 AA:
+
+- Contrast is checked for every text token in both themes, and status is never shown by color alone.
+- There's a skip link, landmarks, labelled controls and visible focus rings.
+- The graph is keyboard-operable (arrows, `+`/`-`, `0` to fit, `Esc`), and selections are announced.
+- The chart has a text alternative.
+
+## Deploy
+
+- **Web (Vercel):** set the root directory to `apps/web`. Set `VITE_WS_URL` to the server's `wss://…/ws` URL. Without it, the app runs the simulator in the browser.
+- **Server (Render, Fly.io, Railway, anything that keeps WebSockets open):** build with `npm install && npm run build -w @gridops/server`, start with `npm start`. Set `ALLOWED_ORIGINS` to the web app's origin. Vercel functions don't hold WebSocket connections, which is why the server is deployed separately.
+
+## License
+
+MIT

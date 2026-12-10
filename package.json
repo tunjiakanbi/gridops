@@ -1,0 +1,24 @@
+{
+  "name": "gridops",
+  "private": true,
+  "description": "GridOps: a real-time operations console for distributed infrastructure (portfolio project, synthetic data).",
+  "workspaces": [
+    "packages/*",
+    "server",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,web -c cyan,magenta \"npm:dev -w @gridops/server\" \"npm:dev -w @gridops/web\"",
+    "dev:web": "npm run dev -w @gridops/web",
+    "build": "npm run build -w @gridops/web && npm run build -w @gridops/server",
+    "start": "npm run start -w @gridops/server",
+    "test": "npm run test -w @gridops/sim",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

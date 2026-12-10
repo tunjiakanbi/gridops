@@ -1,0 +1,105 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource/roboto-mono/400.css";
+@import "@fontsource/roboto-mono/500.css";
+
+/* Design tokens: same names and values as the GridOps Figma variables (Dark / Light modes). */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0b0f14;
+  --bg-surface: #131a22;
+  --bg-raised: #1b2430;
+  --border-default: #2a3543;
+  --border-strong: #3a4757;
+  --text-primary: #e6edf3;
+  --text-secondary: #a3afbc;
+  --text-muted: #8b98a6;
+  --text-on-accent: #071318;
+  --accent: #3bc9db;
+  --status-good: #0aac23;
+  --status-warning: #fbb315;
+  --status-serious: #f18a59;
+  --status-critical: #dc3c3d;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --chart-grid: #232d39;
+  --chart-axis: #3a4757;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #f3f5f8;
+  --bg-surface: #ffffff;
+  --bg-raised: #eef2f6;
+  --border-default: #d3dae2;
+  --border-strong: #b6c1cc;
+  --text-primary: #18202a;
+  --text-secondary: #4b5765;
+  --text-muted: #5e6a78;
+  --text-on-accent: #ffffff;
+  --accent: #097283;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --chart-grid: #e7ebf0;
+  --chart-axis: #c2cad3;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-raised: var(--bg-raised);
+  --color-line: var(--border-default);
+  --color-line-strong: var(--border-strong);
+  --color-fg: var(--text-primary);
+  --color-fg-2: var(--text-secondary);
+  --color-fg-3: var(--text-muted);
+  --color-on-accent: var(--text-on-accent);
+  --color-accent: var(--accent);
+  --color-good: var(--status-good);
+  --color-warning: var(--status-warning);
+  --color-serious: var(--status-serious);
+  --color-critical: var(--status-critical);
+  --color-s1: var(--series-1);
+  --color-s2: var(--series-2);
+  --color-s3: var(--series-3);
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-canvas text-fg font-sans antialiased;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .caption {
+    @apply text-[11px] leading-[14px] font-semibold uppercase tracking-[0.04em] text-fg-2;
+  }
+  .mono {
+    @apply font-mono text-xs leading-4 tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@gridops/sim",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deterministic topology and telemetry simulator plus the wire protocol shared by the server and the web app.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
