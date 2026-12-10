@@ -37,7 +37,7 @@ A five-minute path through the app, and what each step shows:
 | Streaming data visualization | Feeder chart, KPI sparklines and replay timeline (ECharts), fed over WebSocket |
 | Graphs | 10k-node network graph with a worker-based force layout |
 | Geospatial maps | MapLibre + deck.gl asset map; d3-geo and Natural Earth on the globe |
-| Video playback | Incident replay: scrub, play, step and speed control over a recorded camera feed and telemetry |
+| Video playback | Incident replay: play, pause, step, scrub and speed control, with a simulated camera feed (canvas) kept in sync with recorded telemetry |
 | Real-time collaboration | Presence and shared cursors over the WebSocket server |
 | SDK | `packages/sdk` and the Plugins page |
 | Performance testing | Renderer stats, frame-time chart against the 16.7 ms budget, LTTB downsampling, code-split heavy routes |
