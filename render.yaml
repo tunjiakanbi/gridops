@@ -1,0 +1,15 @@
+# Render Blueprint for the GridOps telemetry server (free plan).
+services:
+  - type: web
+    name: gridops-server
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build -w @gridops/server
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Set to the web app's origin, e.g. https://gridops.vercel.app
+      - key: ALLOWED_ORIGINS
+        sync: false
