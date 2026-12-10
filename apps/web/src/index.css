@@ -26,6 +26,7 @@
   --series-3: #00a888;
   --chart-grid: #232d39;
   --chart-axis: #3a4757;
+  --map-fallback: #16202a;
   --globe-ocean: #0e1a26;
   --globe-land: #7f9db8;
   --globe-grid: #26364a;
@@ -48,6 +49,7 @@
   --series-3: #00b894;
   --chart-grid: #e7ebf0;
   --chart-axis: #c2cad3;
+  --map-fallback: #e8edf1;
   --globe-ocean: #d9e6f0;
   --globe-land: #7690a6;
   --globe-grid: #c3d2de;

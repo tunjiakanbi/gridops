@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { AlertEvent } from '@gridops/sim';
 import { FEEDERS, FeederChart, FeederSummary } from '../charts/FeederChart';
 import { useTelemetry } from '../data/telemetry';
 import { GraphView, type GraphStats } from '../graph/GraphView';
 import { findNode, graphState } from '../graph/model';
-import { IconChevron, IconGlobe } from '../ui/icons';
-import { Chip, LegendSwatch, Panel, Segmented, Sparkline, StatusBadge } from '../ui/primitives';
+import { IconChevron } from '../ui/icons';
+import { Button, Chip, LegendSwatch, Panel, Segmented, Sparkline, StatusBadge } from '../ui/primitives';
+
+// MapLibre and deck.gl load after the rest of the console.
+const AssetMap = lazy(() => import('../map/AssetMap'));
 
 export function ConsolePage() {
   const [range, setRange] = useState<'5' | '15' | '60'>('15');
@@ -32,16 +35,20 @@ export function ConsolePage() {
         <GraphLegend />
       </Panel>
 
-      <Panel id="map" title="Asset map" sub="Coming next" actions={<Chip dot="bg-accent">East corridor</Chip>} className="min-h-[360px]">
-        <div className="grid h-full place-items-center p-6 text-center">
-          <div className="max-w-xs">
-            <span className="mx-auto mb-3 grid size-10 place-items-center rounded-full bg-raised text-fg-2">
-              <IconGlobe />
-            </span>
-            <p className="font-medium">Geospatial view lands in phase 3</p>
-            <p className="mt-1 text-fg-2">MapLibre base map with deck.gl layers for assets, links and clusters, synced with the topology selection.</p>
-          </div>
-        </div>
+      <Panel
+        id="map"
+        title="Asset map"
+        sub="MapLibre + deck.gl"
+        className="min-h-[360px]"
+        actions={
+          <Button variant="ghost" onClick={() => graphState.set({ selected: findNode('SUB-114') })}>
+            Go to incident
+          </Button>
+        }
+      >
+        <Suspense fallback={<p className="p-4 text-fg-2">Loading the map…</p>}>
+          <AssetMap />
+        </Suspense>
       </Panel>
 
       <Panel

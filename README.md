@@ -8,7 +8,7 @@ A real-time operations console for distributed infrastructure: streaming telemet
 
 | Area | Details |
 |---|---|
-| **Console** | Live KPI tiles, a streaming feeder-load chart (Apache ECharts, LTTB downsampling, limit line, crosshair tooltip), an alert feed, and a compact topology view. |
+| **Console** | Live KPI tiles, a streaming feeder-load chart (Apache ECharts, LTTB downsampling, limit line, crosshair tooltip), an alert feed, a compact topology view, and an **asset map**: MapLibre with CARTO vector base maps per theme and deck.gl layers for ~10k assets, links, alert halos and the incident area. Selection is shared with the topology graph, and the map flies to whatever is selected. It falls back to a plain background if the base map can't load, and it's code-split. |
 | **Topology** | A custom **WebGL2 renderer**. Nodes are instanced quads shaded as signed-distance circles, with outline, alert halo and selection ring, all in one draw call. Links are a second draw call, with an animated dash on backbone links to show flow. A **d3-force layout runs in a Web Worker** and streams positions back as transferable `Float32Array`s. You can pan, zoom, pick nodes, filter by type, search by id, inspect a node, tune the forces live, and watch a frame-time chart. |
 | **Incident replay** | A recorded window around the latest Feeder A overload. One playhead drives every panel: a simulated thermal camera (2D canvas) that heats with the load, an event log that tracks the current event, the feeder readings, and an ECharts timeline with event markers, click-to-seek and an overview strip for zooming. Play, pause and step at 0.5× to 4×; space and arrow keys work too. "Copy link to this moment" shares a `?t=` deep link, and "Export CSV" downloads the window's data. |
 | **Globe** | A react-three-fiber globe. Land is a dot grid rasterized from Natural Earth coastlines (`world-atlas`), drawn with a single point-sprite shader, plus a latitude/longitude grid and a fresnel atmosphere. Six regional grids appear as status markers (Northgate's status follows live Feeder A telemetry), with great-circle arcs between them, animated dashes and packets, and a degraded link highlighted. You can rotate and zoom, and clicking a site or its row in the list flies the camera there. The page is code-split, so three.js loads only on this route. |
@@ -16,7 +16,7 @@ A real-time operations console for distributed infrastructure: streaming telemet
 | **Simulator** (`packages/sim`) | A deterministic, seeded topology and telemetry simulator. Feeder A runs an overload incident every five minutes, which raises warning, critical, load-shed and recovery alerts. The server and the browser share it: with no server, the app runs it in a Web Worker, so a static deploy still works. |
 | **Design system** | The color tokens, type and components match the Figma file (*GridOps — Design System & Prototype*), with Dark and Light themes. |
 
-Planned next: a MapLibre + deck.gl asset map on the console, and a small plugin SDK.
+Planned next: a small plugin SDK for third-party panels.
 
 ## Run it
 
@@ -72,6 +72,10 @@ The app targets WCAG 2.2 AA:
 
 - **Web (Vercel):** set the root directory to `apps/web`. Set `VITE_WS_URL` to the server's `wss://…/ws` URL. Without it, the app runs the simulator in the browser.
 - **Server (Render, Fly.io, Railway, anything that keeps WebSockets open):** build with `npm install && npm run build -w @gridops/server`, start with `npm start`. Set `ALLOWED_ORIGINS` to the web app's origin. Vercel functions don't hold WebSocket connections, which is why the server is deployed separately.
+
+## Credits
+
+Base maps © [CARTO](https://carto.com/attributions), map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Globe coastlines from [Natural Earth](https://www.naturalearthdata.com/) via `world-atlas`. Asset positions on the map are invented.
 
 ## License
 
