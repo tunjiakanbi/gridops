@@ -2,6 +2,8 @@
 
 A real-time operations console for distributed infrastructure: streaming telemetry, a WebGL2 network graph with about 10,000 nodes, live alerts and multiplayer presence. It's built as a portfolio project; **all data, assets and places are synthetic.**
 
+**Live demo:** https://gridops-ten.vercel.app (telemetry server on Render's free plan: after 15 idle minutes it takes about a minute to wake, and the app runs its built-in simulator until then)
+
 ## What's in it
 
 | Area | Details |
