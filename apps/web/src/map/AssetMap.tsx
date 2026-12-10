@@ -92,6 +92,19 @@ export default function AssetMap() {
       });
       setBaseMapDown(true);
     });
+    // Start framed on the whole network (unless something is already selected).
+    map.once('load', () => {
+      if (graphState.get().selected >= 0) return;
+      const p = geoIndex().positions;
+      let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
+      for (let i = 0; i < p.length; i += 2) {
+        w = Math.min(w, p[i]!);
+        e = Math.max(e, p[i]!);
+        s = Math.min(s, p[i + 1]!);
+        n = Math.max(n, p[i + 1]!);
+      }
+      map.fitBounds([[w, s], [e, n]], { padding: 24, duration: 0 });
+    });
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
     // Overlaid (not interleaved): deck.gl's interleaved mode reads MapLibre internals that changed in MapLibre 6.
