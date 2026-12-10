@@ -89,7 +89,7 @@ function TopBar({ theme }: { theme: 'dark' | 'light' }) {
     connection === 'live'
       ? { dot: 'bg-good', text: 'Live', detail: `${msgRate.toLocaleString()} msg/s` }
       : connection === 'local'
-        ? { dot: 'bg-warning', text: 'Local sim', detail: 'no server' }
+        ? { dot: 'bg-warning', text: 'Local sim', detail: 'waiting for server' }
         : { dot: 'bg-fg-3', text: 'Connecting', detail: '' };
 
   return (

@@ -97,6 +97,9 @@ function handle(msg: ServerMessage) {
 let socket: WebSocket | null = null;
 let worker: Worker | null = null;
 let started = false;
+let probeTimer = 0;
+
+const forcedLocal = () => new URLSearchParams(location.search).get('sim') === 'local';
 
 function wsUrl() {
   const configured = import.meta.env.VITE_WS_URL as string | undefined;
@@ -105,55 +108,94 @@ function wsUrl() {
 }
 
 function startLocal() {
-  if (worker) return;
-  socket?.close();
-  socket = null;
-  worker = new Worker(new URL('./sim.worker.ts', import.meta.url), { type: 'module' });
-  worker.onmessage = (e: MessageEvent) => {
-    const parsed = ServerMessageSchema.safeParse(e.data);
-    if (parsed.success) handle(parsed.data);
-  };
+  if (!worker) {
+    worker = new Worker(new URL('./sim.worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = (e: MessageEvent) => {
+      const parsed = ServerMessageSchema.safeParse(e.data);
+      if (parsed.success) handle(parsed.data);
+    };
+  }
   telemetry.set({ connection: 'local' });
+  // Keep trying the server in the background: a sleeping host (free tiers) wakes within a minute or so.
+  if (!forcedLocal()) scheduleProbe(5_000);
 }
 
-function connect(attempt = 0) {
-  if (worker) return;
-  const ws = new WebSocket(wsUrl());
-  socket = ws;
-  let opened = false;
-  const timeout = window.setTimeout(() => {
-    if (!opened) ws.close();
-  }, 2500);
+function stopLocal() {
+  worker?.terminate();
+  worker = null;
+}
 
-  ws.onopen = () => {
-    opened = true;
-    window.clearTimeout(timeout);
-    telemetry.set({ connection: 'live' });
-  };
+/** Wires a socket that has opened: it becomes the live source and replaces the local simulator. */
+function goLive(ws: WebSocket) {
+  window.clearTimeout(probeTimer);
+  stopLocal();
+  socket = ws;
+  telemetry.set({ connection: 'live' });
   ws.onmessage = e => {
     if (typeof e.data !== 'string') return;
-    const msg = parseServerMessage(e.data);
+    const msg = parseServerMessage(e.data); // the server sends hello + history first, which resets the charts
     if (msg) handle(msg);
   };
   ws.onclose = () => {
-    window.clearTimeout(timeout);
     if (socket !== ws) return;
-    // Never reached the server: run the simulator locally so the app still works as a static site.
-    if (!opened && attempt >= 1) {
-      startLocal();
+    socket = null;
+    telemetry.set({ connection: 'connecting' });
+    window.setTimeout(() => connect(0), 1000);
+  };
+}
+
+/**
+ * Opens a socket. If it doesn't open within `timeoutMs`, or closes before opening, calls `onFail`.
+ * Messages are only handled once the socket is live, so a slow attempt never mixes with local data.
+ */
+function attempt(timeoutMs: number, onFail: () => void) {
+  let ws: WebSocket;
+  try {
+    ws = new WebSocket(wsUrl());
+  } catch {
+    onFail();
+    return;
+  }
+  let opened = false;
+  const timer = window.setTimeout(() => {
+    if (!opened) ws.close();
+  }, timeoutMs);
+  ws.onopen = () => {
+    opened = true;
+    window.clearTimeout(timer);
+    goLive(ws);
+  };
+  ws.onclose = () => {
+    window.clearTimeout(timer);
+    if (!opened) onFail();
+  };
+}
+
+function connect(tries: number) {
+  // Two quick tries, then fall back to the local simulator (which keeps probing for the server).
+  attempt(2500, () => (tries >= 1 ? startLocal() : window.setTimeout(() => connect(tries + 1), 1000)));
+}
+
+let probeDelay = 5_000;
+function scheduleProbe(delay: number) {
+  window.clearTimeout(probeTimer);
+  probeDelay = delay;
+  probeTimer = window.setTimeout(() => {
+    if (document.hidden) {
+      scheduleProbe(probeDelay); // don't wake the server for a background tab
       return;
     }
-    telemetry.set({ connection: 'connecting' });
-    window.setTimeout(() => connect(opened ? 0 : attempt + 1), Math.min(8000, 1000 * 2 ** attempt));
-  };
+    // A long timeout lets this request itself wake a sleeping server.
+    attempt(45_000, () => scheduleProbe(Math.min(probeDelay * 2, 60_000)));
+  }, delay);
 }
 
 /** Starts streaming. Add ?sim=local to the URL to skip the server. */
 export function startTelemetry() {
   if (started) return;
   started = true;
-  if (new URLSearchParams(location.search).get('sim') === 'local') startLocal();
-  else connect();
+  if (forcedLocal()) startLocal();
+  else connect(0);
 }
 
 let lastPresence = 0;
